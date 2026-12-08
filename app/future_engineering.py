@@ -2,47 +2,54 @@ import pandas as pd
 import numpy as np
 from pathlib import Path
 
-#  Get the project directory dynamically
+# 1. Project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-#  Input and output file paths
+# 2. Input and output paths
 INPUT_FILE = BASE_DIR / "data" / "processed" / "encodingdat_2.csv"
-
 OUTPUT_FILE = BASE_DIR / "data" / "processed" / "feature_engineered_data.csv"
 
-#  Read the dataset
+# 3. Read dataset
+if not INPUT_FILE.exists():
+    raise FileNotFoundError(f"Input file not found: {INPUT_FILE}")
+
 df = pd.read_csv(INPUT_FILE)
 
-print("--------------------------------------------------------------------------------------")
-print("Original Dataset Shape:", df.shape)
+print(df)
+
+print("-------------------------------------------------------------------------------------")
+
+# created five columns and added to the originalcsv file
 
 #  Cash_To_AUM
-# Liquid Cash / Total AUM
 df["Cash_To_AUM"] = (
     df["Liquid_Cash"] / df["Total_AUM"].replace(0, np.nan)
 )
 
 #  Wealth_Segment
-# Create categories based on Total_AUM
 q1 = df["Total_AUM"].quantile(0.25)
 q3 = df["Total_AUM"].quantile(0.75)
 
-df["Wealth_Segment"] = pd.cut(
-    df["Total_AUM"],
-    bins=[-np.inf, q1, q3, np.inf],
-    labels=["Low", "Medium", "High"]
+df["Wealth_Segment"] = np.select(
+    [
+        df["Total_AUM"].notna() & (df["Total_AUM"] <= q1),
+        df["Total_AUM"].notna() & (df["Total_AUM"] <= q3)
+    ],
+    ["Low", "Medium"],
+    default="High"
 )
 
+df.loc[df["Total_AUM"].isna(), "Wealth_Segment"] = np.nan
+
 #  Age_Group
-# Categorize clients based on age
 df["Age_Group"] = pd.cut(
     df["Age"],
     bins=[0, 39, 49, 59, np.inf],
-    labels=["Young", "Adult", "Middle_Aged", "Senior"]
+    labels=["Young", "Adult", "Middle_Aged", "Senior"],
+    include_lowest=True
 )
 
-#  Philanthropy
-# Calculate philanthropy contribution compared to total wealth
+#  Philanthropy Ratio
 df["Philanthropy_Ratio"] = (
     df["Philanthropy_YTD"] / df["Total_AUM"].replace(0, np.nan)
 )
@@ -50,57 +57,110 @@ df["Philanthropy_Ratio"] = (
 q1_ph = df["Philanthropy_Ratio"].quantile(0.25)
 q3_ph = df["Philanthropy_Ratio"].quantile(0.75)
 
-df["Philanthropy"] = pd.cut(
-    df["Philanthropy_Ratio"],
-    bins=[-np.inf, q1_ph, q3_ph, np.inf],
-    labels=["Low", "Medium", "High"]
+df["Philanthropy"] = np.select(
+    [
+        df["Philanthropy_Ratio"].notna() & (df["Philanthropy_Ratio"] <= q1_ph),
+        df["Philanthropy_Ratio"].notna() & (df["Philanthropy_Ratio"] <= q3_ph)
+    ],
+    ["Low", "Medium"],
+    default="High"
 )
 
-# Remove temporary calculation column
-# Corrected: Removed inplace=True
+df.loc[df["Philanthropy_Ratio"].isna(), "Philanthropy"] = np.nan
+
+# Remove temporary column
 df = df.drop(columns=["Philanthropy_Ratio"])
 
-#  ESG_Allocation
-# Create categories based on ESG allocation percentage
+#  ESG Allocation
 q1_esg = df["ESG_Alloc_Pct"].quantile(0.25)
 q3_esg = df["ESG_Alloc_Pct"].quantile(0.75)
 
-df["ESG_Allocation"] = pd.cut(
-    df["ESG_Alloc_Pct"],
-    bins=[-np.inf, q1_esg, q3_esg, np.inf],
-    labels=["Low", "Medium", "High"]
+df["ESG_Allocation"] = np.select(
+    [
+        df["ESG_Alloc_Pct"].notna() & (df["ESG_Alloc_Pct"] <= q1_esg),
+        df["ESG_Alloc_Pct"].notna() & (df["ESG_Alloc_Pct"] <= q3_esg)
+    ],
+    ["Low", "Medium"],
+    default="High"
 )
 
-#  Display newly created columns
-new_columns = [
+df.loc[df["ESG_Alloc_Pct"].isna(), "ESG_Allocation"] = np.nan
+
+print("-------------------------------------------------------------------------------------")
+
+#  Encode categorical columns
+encoding_maps = {
+    "Wealth_Segment": {
+        "Low": 0, "Medium": 1, "High": 2
+    },
+    "Age_Group": {
+        "Young": 0, "Adult": 1, "Middle_Aged": 2, "Senior": 3
+    },
+    "Philanthropy": {
+        "Low": 0, "Medium": 1, "High": 2
+    },
+    "ESG_Allocation": {
+        "Low": 0, "Medium": 1, "High": 2
+    }
+}
+
+for column, mapping in encoding_maps.items():
+    df[column] = df[column].map(mapping).astype("Int64")
+
+# 10. Arrange new columns at the end
+last_columns = [
     "Cash_To_AUM",
     "Wealth_Segment",
     "Age_Group",
     "Philanthropy",
-    "ESG_Allocation"
+    "ESG_Allocation",
+    "Target_Conversion"
 ]
 
-print("\nFive Newly Created Columns:")
-print(df[new_columns].head(10))
+other_columns = [
+    col for col in df.columns if col not in last_columns
+]
 
+df = df[other_columns + last_columns]
 
+# 11. Display newly created columns
+print("\nNewly Created and Encoded Columns:")
+print(df[last_columns].head(10))
 
-#  Check missing values
-print("\nMissing Values in New Columns:")
-print(df[new_columns].isnull().sum())
+# 12. Verify encoded values
+print("\nEncoded Values:")
 
-#  Save the updated dataset
+for column in encoding_maps:
+    print(column, ":", sorted(df[column].dropna().unique()))
+
+# 13. Check data types
+print("\nData Types:")
+print(df[last_columns].dtypes)
+
+# 14. Check missing values
+print("\nMissing Values:")
+print(df.isnull().sum())
+
+# 15. Create output folder
 OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
 
+# 16. Save final dataset
 df.to_csv(OUTPUT_FILE, index=False)
 
-#  Verify saved dataset
+# 17. Read saved CSV to verify
 final_df = pd.read_csv(OUTPUT_FILE)
 
 print("\nFeature Engineering Completed Successfully!")
-
+print("Original Shape:", len(df))
 print("Final Dataset Shape:", final_df.shape)
-
 print("Total Columns:", len(final_df.columns))
-
 print("Saved File:", OUTPUT_FILE)
+
+print("\nSaved CSV Preview:")
+print(final_df.head())
+
+print("\nDuplicate Records:", final_df.duplicated().sum())
+print("\nSaved CSV Null Values:")
+print(final_df.isnull().sum())
+
+print("\nCSV file saved and verified successfully!")
