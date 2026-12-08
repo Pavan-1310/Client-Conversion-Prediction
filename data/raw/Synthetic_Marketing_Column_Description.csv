@@ -1,0 +1,11 @@
+Column_Name,Data_Type,Description
+Client_ID,String,A unique alphanumeric identifier assigned to each High-Net-Worth Individual (HNWI) in the CRM system.
+Age,Integer,The age of the client. Generational cohorts often display vastly different affinities for sustainable investing.
+Source_of_Wealth,Categorical,"Indicates how the client acquired their capital (e.g., Tech Startup Exit, Inherited, Real Estate, Corporate Exec, Manufacturing)."
+Total_AUM,Float,Total Assets Under Management. The total dollar amount of wealth the client currently has invested with your firm.
+Liquid_Cash,Float,The amount of highly liquid uninvested cash (or cash equivalents) the client currently holds.
+Risk_Score,Integer,"A numeric rating (1 to 5 scale) representing the client's documented risk tolerance (1=Conservative, 5=Aggressive)."
+ESG_Alloc_Pct,Float,The percentage of the client's current portfolio that is already invested in Environmental Social or Governance assets.
+Philanthropy_YTD,Float,The total dollar amount the client has contributed to charities or donor-advised funds in the current Year-To-Date.
+Content_Engagement,Categorical,"A metric (Low, Medium, High) tracking how often the client interacts with the firm's digital ecosystem."
+Target_Conversion,Binary,"The label your machine learning model is trying to predict (1 = Converted, 0 = Did not convert)."
