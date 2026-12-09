@@ -126,27 +126,27 @@ print(df.head(10))
 print("----------------------------------------------------------------")
 
 
-# 1. Remove duplicates
+#  Remove duplicates
 df = df.drop_duplicates()
 
-# 2. Fill missing values using Forward Fill
+#  Fill missing values using Forward Fill
 df[["Age", "Liquid_Cash"]] = df[["Age", "Liquid_Cash"]].ffill()
 
-# 3. Fill Content_Engagement NaN with Mode
+#  Fill Content_Engagement NaN with Mode
 mode_value = df["Content_Engagement"].mode()[0]
 
 df["Content_Engagement"] = df["Content_Engagement"].fillna(mode_value)
 
 print("Missing values filled with:", mode_value)
 
-# 4. Encode only existing categories
+#  Encode only existing categories
 df["Content_Engagement"] = df["Content_Engagement"].map({
     "Low": 0,
     "Medium": 1,
     "High": 2
 })
 
-# 5. Verify
+#  Verify
 print("\nContent Engagement Values:")
 print(df["Content_Engagement"].value_counts())
 
@@ -156,7 +156,7 @@ print(df.isnull().sum())
 print("\nDuplicates:")
 print(df.duplicated().sum())
 
-# 6. Save as a new CSV file
+#  Save as a new CSV file
 df.to_csv("encodingdat.csv", index=False)
 
 print("\nEncoding Dataset Saved Successfully!")

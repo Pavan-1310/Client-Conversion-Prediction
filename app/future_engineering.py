@@ -4,16 +4,13 @@ from pathlib import Path
 from sklearn.preprocessing import StandardScaler
 
 
-# 1. Project directory
+#  Project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# 2. Input and output paths
+# Input and output paths
 INPUT_FILE = BASE_DIR / "data" / "processed" / "encodingdat_2.csv"
 OUTPUT_FILE = BASE_DIR / "data" / "processed" / "feature_engineered_data.csv"
 
-# 3. Read dataset
-if not INPUT_FILE.exists():
-    raise FileNotFoundError(f"Input file not found: {INPUT_FILE}")
 
 df = pd.read_csv(INPUT_FILE)
 
