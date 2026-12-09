@@ -1,6 +1,8 @@
 import pandas as pd
 import numpy as np
 from pathlib import Path
+from sklearn.preprocessing import StandardScaler
+
 
 # 1. Project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -166,3 +168,30 @@ print("\nSaved CSV Null Values:")
 print(final_df.isnull().sum())
 
 print("\nCSV file saved and verified successfully!")
+
+print("---------------------------------------------------------------------------------------")
+
+# Select required numerical columns
+columns_to_standardize = [
+    "Age",
+    "Total_AUM",
+    "Liquid_Cash",
+    "Risk_Score",
+    "ESG_Alloc_Pct",
+    "Philanthropy_YTD",
+    "Cash_To_AUM"
+]
+
+# Apply standardization
+scaler = StandardScaler()
+df[columns_to_standardize] = scaler.fit_transform(
+    df[columns_to_standardize]
+)
+
+# Save as a new CSV file
+df.to_csv(
+    "standardized_feature_engineered_data.csv",
+    index=False
+)
+
+print("Standardization completed successfully!")
