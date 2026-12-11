@@ -2,6 +2,8 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from pathlib import Path
 
+
+
 # Get project directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -64,3 +66,5 @@ print("Validation rows:", len(validation_data))
 print("Testing rows:", len(test_data))
 
 print("Total rows:", len(df))
+
+print("----------------------------------------------------------------------------")
